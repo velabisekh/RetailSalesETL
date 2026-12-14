@@ -2,6 +2,10 @@
 name: Retail Sales ETL Pipeline
 
 on:
+  push:
+    branches:
+      - main
+
   workflow_dispatch:
 
   schedule:
@@ -29,4 +33,3 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: python -m etl.run_pipeline
-
