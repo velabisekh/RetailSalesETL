@@ -7,8 +7,14 @@ import streamlit as st
 import asyncpg
 import asyncio
 from dotenv import load_dotenv
+from pathlib import Path
 
-load_dotenv()
+load_dotenv(
+    dotenv_path=Path(__file__).resolve().parent.parent / ".env",
+    override=True
+)
+
+# load_dotenv()
 
 st.set_page_config(
     page_title="Retail Sales Dashboard",
@@ -20,14 +26,37 @@ st.title("📊 Retail Sales Dashboard")
 st.caption("Sales Performance Analytics | 2026")
 
 @st.cache_data(ttl=300)
+# def load_sales_data():
+#     async def fetch_data():
+#         conn = await asyncpg.connect(
+#             host=os.getenv("DB_HOST", "localhost"),
+#             port=int(os.getenv("DB_PORT", "5432")),
+#             database=os.getenv("DB_NAME"),
+#             user=os.getenv("DB_USER"),
+#             password=os.getenv("DB_PASSWORD")
+#         )
+
+#         try:
+#             rows = await conn.fetch(
+#                 "SELECT * FROM public.sales ORDER BY sale_date"
+#             )
+#             return [dict(row) for row in rows]
+#         finally:
+#             await conn.close()
+
+#     return pd.DataFrame(asyncio.run(fetch_data()))
+@st.cache_data(ttl=300)
 def load_sales_data():
+
     async def fetch_data():
+        database_url = os.getenv("DATABASE_URL")
+
+        if not database_url:
+            raise ValueError("DATABASE_URL is missing from environment")
+
         conn = await asyncpg.connect(
-            host=os.getenv("DB_HOST", "localhost"),
-            port=int(os.getenv("DB_PORT", "5432")),
-            database=os.getenv("DB_NAME"),
-            user=os.getenv("DB_USER"),
-            password=os.getenv("DB_PASSWORD")
+            dsn=database_url,
+            ssl="require"
         )
 
         try:
@@ -35,11 +64,11 @@ def load_sales_data():
                 "SELECT * FROM public.sales ORDER BY sale_date"
             )
             return [dict(row) for row in rows]
+
         finally:
             await conn.close()
 
     return pd.DataFrame(asyncio.run(fetch_data()))
-
 
 try:
     df = load_sales_data()
