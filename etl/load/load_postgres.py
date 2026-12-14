@@ -7,13 +7,30 @@ load_dotenv()
 
 
 async def load_sales_data(records: list[dict]):
-    conn = await asyncpg.connect(
-        host=os.getenv("DB_HOST", "localhost"),
-        port=int(os.getenv("DB_PORT", "5432")),
-        user=os.getenv("DB_USER"),
-        password=os.getenv("DB_PASSWORD"),
-        database=os.getenv("DB_NAME"),
-    )
+    # conn = await asyncpg.connect(
+    #     host=os.getenv("DB_HOST", "localhost"),
+    #     port=int(os.getenv("DB_PORT", "5432")),
+    #     user=os.getenv("DB_USER"),
+    #     password=os.getenv("DB_PASSWORD"),
+    #     database=os.getenv("DB_NAME"),
+    # )
+
+    database_url = os.getenv("DATABASE_URL")
+
+    if database_url:
+        conn = await asyncpg.connect(
+            dsn=database_url,
+            ssl="require"
+        )
+    else:
+        conn = await asyncpg.connect(
+            host=os.getenv("DB_HOST", "localhost"),
+            port=int(os.getenv("DB_PORT", "5432")),
+            user=os.getenv("DB_USER"),
+            password=os.getenv("DB_PASSWORD"),
+            database=os.getenv("DB_NAME"),
+            ssl=os.getenv("DB_SSL", "prefer")
+        )
 
     try:
         query = """

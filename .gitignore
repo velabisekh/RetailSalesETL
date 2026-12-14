@@ -57,3 +57,8 @@ dist/
 # Temporary files
 *.tmp
 *.bak
+
+# Airflow local environment and metadata
+airflow/
+airflow_venv/
+
