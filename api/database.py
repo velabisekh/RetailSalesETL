@@ -34,6 +34,7 @@ import asyncpg
 
 from dotenv import load_dotenv
 from pathlib import Path
+from fastapi import Request
 
 load_dotenv(
     dotenv_path=Path(__file__).resolve().parent.parent / ".env",
@@ -57,6 +58,6 @@ async def create_db_pool():
     )
 
 
-def get_db_pool(request):
+def get_db_pool(request: Request):
     """Get the existing database pool from FastAPI app state."""
     return request.app.state.db_pool
