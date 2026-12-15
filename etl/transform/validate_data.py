@@ -1,3 +1,4 @@
+
 from datetime import date
 
 
@@ -15,12 +16,33 @@ REQUIRED_FIELDS = [
 
 def validate_sales_data(records: list[dict]) -> bool:
     errors = []
+    seen_transaction_ids = set()
 
     for index, row in enumerate(records, start=1):
+
+        # Check required fields
         for field in REQUIRED_FIELDS:
             if row.get(field) is None or row.get(field) == "":
                 errors.append(f"Row {index}: Missing {field}")
 
+        # Skip remaining checks if required fields are missing
+        if any(
+            row.get(field) is None or row.get(field) == ""
+            for field in REQUIRED_FIELDS
+        ):
+            continue
+
+        # Check duplicate transaction IDs
+        transaction_id = row["transaction_id"]
+
+        if transaction_id in seen_transaction_ids:
+            errors.append(
+                f"Row {index}: Duplicate transaction ID: {transaction_id}"
+            )
+        else:
+            seen_transaction_ids.add(transaction_id)
+
+        # Validate numeric fields
         if row["quantity"] <= 0:
             errors.append(f"Row {index}: Invalid quantity")
 
@@ -33,6 +55,7 @@ def validate_sales_data(records: list[dict]) -> bool:
         if row["total_amount"] < 0:
             errors.append(f"Row {index}: Invalid total amount")
 
+        # Validate sale date
         if not isinstance(row["sale_date"], date):
             errors.append(f"Row {index}: Invalid sale date")
 

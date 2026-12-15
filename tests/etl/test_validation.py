@@ -44,3 +44,19 @@ def test_invalid_sale_date():
     record["sale_date"] = "2026-05-06"
 
     assert validate_sales_data([record]) is False
+
+
+def test_duplicate_transaction_ids():
+    record1 = get_valid_record()
+    record2 = get_valid_record()
+
+    record2["product_id"] = "P002"
+
+    assert validate_sales_data([record1, record2]) is False
+
+
+def test_missing_required_field():
+    record = get_valid_record()
+    del record["product_name"]
+
+    assert validate_sales_data([record]) is False
