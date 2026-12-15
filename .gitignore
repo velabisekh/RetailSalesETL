@@ -62,3 +62,16 @@ dist/
 airflow/
 airflow_venv/
 
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Private keys and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+token.json
