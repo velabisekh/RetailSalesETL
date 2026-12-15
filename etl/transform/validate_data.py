@@ -42,7 +42,23 @@ def validate_sales_data(records: list[dict]) -> bool:
         else:
             seen_transaction_ids.add(transaction_id)
 
-        # Validate numeric fields
+        # Validate numeric field types
+        numeric_fields = [
+            "quantity",
+            "unit_price",
+            "discount",
+            "total_amount",
+        ]
+
+        if not all(
+            isinstance(row[field], (int, float))
+            and not isinstance(row[field], bool)
+            for field in numeric_fields
+        ):
+            errors.append(f"Row {index}: Invalid numeric field")
+            continue
+
+        # Validate numeric values
         if row["quantity"] <= 0:
             errors.append(f"Row {index}: Invalid quantity")
 
@@ -55,10 +71,31 @@ def validate_sales_data(records: list[dict]) -> bool:
         if row["total_amount"] < 0:
             errors.append(f"Row {index}: Invalid total amount")
 
+        # Validate total amount calculation
+        if (
+            row["quantity"] > 0
+            and row["unit_price"] >= 0
+            and 0 <= row["discount"] <= 100
+        ):
+            expected_total = round(
+                row["quantity"]
+                * row["unit_price"]
+                * (1 - row["discount"] / 100),
+                2
+            )
+
+            if abs(row["total_amount"] - expected_total) > 0.01:
+                errors.append(
+                    f"Row {index}: Incorrect total amount. "
+                    f"Expected {expected_total}, "
+                    f"got {row['total_amount']}"
+                )
+
         # Validate sale date
         if not isinstance(row["sale_date"], date):
             errors.append(f"Row {index}: Invalid sale date")
 
+    # Display validation results
     if errors:
         print("Validation failed:")
         for error in errors:

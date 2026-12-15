@@ -60,3 +60,19 @@ def test_missing_required_field():
     del record["product_name"]
 
     assert validate_sales_data([record]) is False
+
+def test_invalid_total_amount_calculation():
+    record = get_valid_record()
+
+    # Expected: 90000.00, but supplied amount is incorrect
+    record["total_amount"] = 85000.0
+
+    assert validate_sales_data([record]) is False
+
+
+def test_valid_total_amount_calculation():
+    record = get_valid_record()
+
+    record["total_amount"] = 90000.0
+
+    assert validate_sales_data([record]) is True
