@@ -1,16 +1,12 @@
-name: Retail Sales CI
+
+name: Retail Sales ETL CI
 
 on:
   push:
     branches:
       - main
 
-  pull_request:
-    branches:
-      - main
-
-permissions:
-  contents: read
+  workflow_dispatch:
 
 jobs:
   test:
@@ -32,3 +28,4 @@ jobs:
 
       - name: Run Tests
         run: pytest -v
+
